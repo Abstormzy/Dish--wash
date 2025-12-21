@@ -65,6 +65,19 @@
 .btn-navy:hover {
   background: #003366;
 }
+#toast {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  background: #001f3f;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 8px;
+  display: none;
+  z-index: 9999;
+}
+
+
 
      /* Footer */
     footer {

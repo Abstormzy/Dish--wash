@@ -161,7 +161,7 @@ body {
 </section>
 
 <script>
-let cart = JSON.parse(localStorage.getItem("cartData")) || [];
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
 let total = 0;
 let msg = "Hello, I want to order:\n\n";
 
@@ -184,14 +184,28 @@ document.getElementById("totalPrice").innerText = total;
 msg += `TOTAL AMOUNT: ₦${total}`;
 
 function checkoutWhatsApp() {
-  if (cart.length === 0) {
+  if (!cart.length) {
     alert("Your cart is empty.");
     return;
   }
-  window.open(
-    `https://wa.me/2347037907214?text=${encodeURIComponent(msg)}`,
-    "_blank"
-  );
+
+  let msg = "Hello, I want to order:\n\n";
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    const subtotal = item.price * item.qty;
+    total += subtotal;
+
+    msg += `${index + 1}. ${item.name}\n`;
+    msg += `Qty: ${item.qty}\n`;
+    msg += `Subtotal: ₦${subtotal}\n\n`;
+  });
+
+  msg += `TOTAL: ₦${total}`;
+
+  // MOBILE + DESKTOP SAFE
+  window.location.href =
+    `https://wa.me/2347037907214?text=${encodeURIComponent(msg)}`;
 }
 </script>
 

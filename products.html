@@ -239,47 +239,54 @@ let cart = JSON.parse(localStorage.getItem("cart")) || [];
    ADD TO CART
 ========================= */
 function addToCart(name, price, qtyId) {
-  const qty = parseInt(document.getElementById(qtyId).value) || 1;
-  const existing = cart.find(item => item.name === name);
+  const qtyInput = document.getElementById(qtyId);
+  const qty = parseInt(qtyInput.value) || 1;
 
-  if (existing) {
-    existing.qty += qty;
+  const existingItem = cart.find(item => item.name === name);
+
+  if (existingItem) {
+    existingItem.qty += qty;
   } else {
     cart.push({ name, price, qty });
   }
 
   saveCart();
-  updateCart();
-  showToast(); // ✅ success message
+  updateCartUI();
+  showToast();
+
+  // Reset quantity input (optional UX improvement)
+  qtyInput.value = 1;
 }
 
 /* =========================
    UPDATE CART UI
 ========================= */
-function updateCart() {
+function updateCartUI() {
+  const cartItemsEl = document.getElementById("cartItems");
+  const cartTotalEl = document.getElementById("cartTotal");
+  const cartCountEl = document.getElementById("cartCount");
+
   let html = "";
   let total = 0;
   let count = 0;
 
   cart.forEach(item => {
-    const sub = item.price * item.qty;
-    total += sub;
+    const subtotal = item.price * item.qty;
+    total += subtotal;
     count += item.qty;
 
     html += `
       <div class="mb-3">
         <strong>${item.name}</strong><br>
         Qty: ${item.qty} × ₦${item.price}<br>
-        <span class="text-muted">Subtotal: ₦${sub}</span>
+        <span class="text-muted">Subtotal: ₦${subtotal}</span>
       </div>
     `;
   });
 
-  document.getElementById("cartItems").innerHTML =
-    html || "<p class='text-muted'>Cart is empty</p>";
-
-  document.getElementById("cartTotal").innerText = total;
-  document.getElementById("cartCount").innerText = count;
+  cartItemsEl.innerHTML = html || "<p class='text-muted'>Cart is empty</p>";
+  cartTotalEl.innerText = total;
+  cartCountEl.innerText = count;
 }
 
 /* =========================
@@ -293,34 +300,29 @@ function saveCart() {
    CLEAR CART
 ========================= */
 function clearCart() {
-  cart = [];
-  localStorage.removeItem("cart");
-  updateCart();
+  if (!cart.length) return;
+
+  if (confirm("Clear all items from cart?")) {
+    cart = [];
+    localStorage.removeItem("cart");
+    updateCartUI();
+  }
 }
 
 /* =========================
-   MOBILE-SAFE WHATSAPP CHECKOUT
+   GO TO CART PAGE (CHECKOUT)
 ========================= */
 function mobileSafeCheckout() {
   if (!cart.length) {
-    alert("Cart is empty");
+    alert("Your cart is empty");
     return;
   }
 
-  let msg = "Hello, I want to order:\n\n";
-  let total = 0;
+  // Ensure cart is saved
+  saveCart();
 
-  cart.forEach((item, index) => {
-    const sub = item.price * item.qty;
-    total += sub;
-    msg += `${index + 1}. ${item.name}\nQty: ${item.qty}\nSubtotal: ₦${sub}\n\n`;
-  });
-
-  msg += `TOTAL: ₦${total}`;
-
-  // ✅ Works on ALL mobile browsers
-  window.location.href =
-    `https://wa.me/2347037907214?text=${encodeURIComponent(msg)}`;
+  // Redirect to cart.html
+  window.location.href = "cart.html";
 }
 
 /* =========================
@@ -330,15 +332,20 @@ function showToast() {
   const toastEl = document.getElementById("addToast");
   if (!toastEl) return;
 
-  const toast = new bootstrap.Toast(toastEl, { delay: 2000 });
+  const toast = new bootstrap.Toast(toastEl, {
+    delay: 2000
+  });
   toast.show();
 }
 
 /* =========================
    LOAD CART ON PAGE LOAD
 ========================= */
-document.addEventListener("DOMContentLoaded", updateCart);
+document.addEventListener("DOMContentLoaded", () => {
+  updateCartUI();
+});
 </script>
+
 
 
 </body>
